@@ -34,7 +34,7 @@
 
 **要运行编程题**
 
-- 最省事：下载 Release 里的 `CQUT-C语言期末复习包-v1.0.0.zip`，解压后双击 `启动复习.bat`。内置 Python 与 TinyCC，**免安装**。
+- 最省事：下载 Release 里的 `CQUT-C-Review-Portable-v1.0.0.zip`，解压后双击 `启动复习.bat`。内置 Python 与 TinyCC，**免安装**。
 - 电脑已有 Python 3 + gcc：把 `runner/` 里的三个文件放进 HTML 同目录，双击 `启动编译器.bat`。
 
 编译器服务只监听 `127.0.0.1:8766`，不联网、不上传代码。
@@ -77,7 +77,7 @@ portable/ 免安装包里的说明与开源许可
 
 - 试卷、题库原始材料来自 [Royfor12/CQUT-Course-Guide-Sharing-Scheme](https://github.com/Royfor12/CQUT-Course-Guide-Sharing-Scheme)（学生众包仓库）
 - 考点框架依据课程资料《2022 复习要点》
-- 本仓库的代码（构建脚本、页面、编译器服务）采用 MIT 协议
+- 本仓库的代码（构建脚本、页面、编译器服务）采用 MIT 协议，内容版权说明见 [NOTICE](NOTICE)
 - 题目、答案、讲义内容版权归原作者与学校所有，**仅供同学复习交流**；如有侵权请联系删除
 
 ## 免责声明

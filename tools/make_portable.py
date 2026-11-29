@@ -2,7 +2,7 @@
 """打一个免安装的 Windows 复习包（内置 Python + TinyCC）。
 
 用法: python tools/make_portable.py
-产物: build/CQUT-C语言期末复习包-v1.0.0.zip
+产物: build/CQUT-C-Review-Portable-v1.0.0.zip
 
 需要联网下载两个官方压缩包（首次运行会缓存到 build/cache/）：
   - Python embeddable 3.12.8（约 11 MB）
@@ -72,7 +72,7 @@ def main():
     shutil.copyfile(os.path.join(ROOT, "portable", "开源许可.txt"),
                     os.path.join(pkg, "开源许可.txt"))
 
-    out = os.path.join(BUILD, "%s-%s.zip" % (PKG_NAME, VERSION))
+    out = os.path.join(BUILD, "CQUT-C-Review-Portable-%s.zip" % VERSION)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for folder, _, files in os.walk(pkg):
             for f in files:
