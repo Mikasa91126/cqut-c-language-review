@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>程序设计及实践【C语言版】期末复习攻略</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232c5f8a'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white' font-family='Georgia,serif'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f7f4ed; --paper:#fffdf8; --ink:#1f2430; --muted:#6b7280;
+  --line:#e3ddd0; --accent:#2c5f8a; --accent-soft:#e8f0f7;
+  --ok:#2e7d4f; --ok-soft:#e6f4ea; --warn:#b45309; --warn-soft:#fdf1e2;
+  --code-bg:#f2efe7; --shadow:0 1px 2px rgba(31,36,48,.06),0 8px 24px rgba(31,36,48,.06);
+}
+html[data-theme="dark"]{
+  --bg:#15171c; --paper:#1c1f26; --ink:#e6e3da; --muted:#9aa3b2;
+  --line:#2c313b; --accent:#7fb3d9; --accent-soft:#1d2a36;
+  --ok:#7bc79a; --ok-soft:#1b2e23; --warn:#e0a35c; --warn-soft:#2e2418;
+  --code-bg:#232830; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+[id]{scroll-margin-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,"Microsoft YaHei",serif;
+  line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased}
+code,pre,.mono{font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  overflow-x:auto;font-size:13.5px;line-height:1.55;margin:10px 0}
+code{background:var(--code-bg);padding:1px 5px;border-radius:5px;font-size:.92em}
+pre code{background:none;padding:0}
+header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hwrap{max-width:1080px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.brand{font-weight:700;letter-spacing:.02em;font-size:15px}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px;letter-spacing:0}
+nav{display:flex;gap:4px;flex:1;flex-wrap:wrap}
+nav button{background:none;border:0;padding:7px 12px;border-radius:999px;cursor:pointer;
+  color:var(--muted);font:inherit;font-size:14px}
+nav button:hover{background:var(--accent-soft);color:var(--accent)}
+nav button.active{background:var(--accent);color:#fff}
+.tools{display:flex;gap:8px}
+.iconbtn{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;
+  cursor:pointer;color:var(--muted);font:inherit;font-size:13px}
+.iconbtn:hover{color:var(--accent);border-color:var(--accent)}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+section{display:none}
+section.show{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font-size:30px;line-height:1.3;margin:6px 0 6px}
+h2{font-size:21px;margin:34px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 8px}
+.lead{color:var(--muted);margin:0 0 22px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;
+  box-shadow:var(--shadow);margin:14px 0}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;
+  background:var(--accent-soft);color:var(--accent);margin-right:6px;font-family:inherit}
+.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.warn{background:var(--warn-soft);color:var(--warn)}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-weight:600}
+.day{position:relative}
+.day h3{margin-top:0;display:flex;align-items:center;gap:10px}
+.day .date{font-size:13px;color:var(--muted);font-weight:400}
+.day ul{margin:6px 0 0;padding-left:20px}
+.day li{margin:4px 0}
+.day.done{opacity:.72}
+.day.done h3{text-decoration:line-through;text-decoration-color:var(--ok)}
+.check{display:flex;gap:8px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.check input{margin-top:6px;accent-color:var(--ok)}
+.progress{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.kp{border-left:3px solid var(--accent);padding-left:14px;margin:18px 0}
+.kp h4{margin:0 0 6px;font-size:16px}
+.kp ul{margin:6px 0;padding-left:20px}
+.kp li{margin:3px 0}
+.kintro{background:var(--accent-soft);border-radius:12px;padding:12px 16px;margin:8px 0 16px;font-size:14.5px}
+.kintro p{margin:4px 0}
+.kp p{margin:8px 0}
+.walk{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.walk td{border:0;border-bottom:1px dashed var(--line);padding:6px 8px;vertical-align:top}
+.walk td:first-child{font-family:"JetBrains Mono",Consolas,monospace;white-space:pre-wrap;width:52%;color:var(--accent)}
+.walk tr:last-child td{border-bottom:0}
+.sec{margin:22px 0 8px}
+.sec .num{color:var(--muted);font-weight:400;font-size:14px;margin-right:6px}
+.tryit{border:1px dashed var(--accent);border-radius:10px;padding:10px 14px;margin:12px 0;font-size:14px}
+.tryit b{color:var(--accent)}
+.warnbox{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+.okbox{border-left:3px solid var(--ok);background:var(--ok-soft);padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--paper);margin:10px 0}
+summary{cursor:pointer;color:var(--accent);font-size:14px;user-select:none}
+details[open] summary{margin-bottom:8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;
+  font-size:13px;cursor:pointer;color:var(--muted);font:inherit}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip .cnt{opacity:.65;font-size:11.5px;margin-left:6px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:12px 0;box-shadow:var(--shadow)}
+.q .meta{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.q .stem{white-space:pre-wrap}
+.q .stem pre{white-space:pre}
+.opts{margin:10px 0 0;padding:0;list-style:none}
+.opts li{padding:6px 10px;border-radius:8px;margin:4px 0;border:1px solid transparent}
+.opts li.right{background:var(--ok-soft);border-color:var(--ok)}
+.ans{margin-top:10px;padding:10px 12px;background:var(--ok-soft);border-radius:10px;font-size:14px}
+.ans b{color:var(--ok)}
+.hide{display:none!important}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:9px 16px;
+  font:inherit;font-size:14px;cursor:pointer}
+.btn.ghost{background:none;color:var(--accent);border:1px solid var(--accent)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;color:var(--accent)}
+.score{font-size:44px;font-weight:700;color:var(--accent);line-height:1.1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 60px;color:var(--muted);font-size:13px}
+/* ---- 侧边悬浮目录 ---- */
+#side-toc{position:fixed;right:0;top:110px;bottom:26px;width:20px;z-index:48}
+#side-toc .st-handle{position:absolute;inset:0;width:20px;z-index:2;border-radius:10px 0 0 10px;box-shadow:-1px 0 8px rgba(31,36,48,.08);
+  background:var(--accent-soft);color:var(--accent);border:1px solid var(--line);border-right:0;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  writing-mode:vertical-rl;font-size:12.5px;letter-spacing:3px;user-select:none;transition:background .15s}
+#side-toc .st-handle:hover{background:var(--accent);color:#fff}
+#side-toc .st-panel{position:absolute;right:20px;top:0;bottom:0;width:330px;max-width:88vw;z-index:1;
+  background:var(--paper);border:1px solid var(--line);border-right:0;border-radius:14px 0 0 14px;
+  box-shadow:var(--shadow);transform:translateX(calc(100% + 20px));transition:transform .22s ease;
+  display:flex;flex-direction:column}
+#side-toc.open .st-panel{transform:translateX(0)}
+#side-toc .st-head{padding:12px 16px 9px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px}
+#side-toc .st-head .small{font-weight:400;font-size:12px}
+#side-toc .st-body{overflow:auto;padding:8px 8px 16px;flex:1;overscroll-behavior:contain}
+#side-toc .st-body a{display:block;padding:5px 10px;border-radius:8px;color:var(--ink);
+  text-decoration:none;font-size:13.5px;line-height:1.45}
+#side-toc .st-body a:hover{background:var(--accent-soft);color:var(--accent)}
+#side-toc .st-body .grp{margin-top:6px}
+#side-toc .st-body .grp>a{font-weight:600}
+#side-toc .st-body .sub a{padding-left:24px;font-size:12.8px;color:var(--muted)}
+#side-toc .st-body .sub a:hover{color:var(--accent)}
+#side-toc .st-body .cnt{float:right;color:var(--muted);font-size:11.5px;font-weight:400;margin-left:8px}
+#side-toc .st-types{display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 10px}
+#side-toc .st-types a{display:inline-block;background:var(--accent-soft);color:var(--accent);
+  border-radius:999px;padding:3px 10px;font-size:12px}
+#side-toc .st-types a:hover{background:var(--accent);color:#fff}
+#side-toc .st-types a.cur{background:var(--accent);color:#fff}
+@media(max-width:900px){
+  #side-toc{top:110px;bottom:84px}
+  #side-toc .st-handle{inset:auto 0 0 auto;width:52px;height:30px;border-radius:999px 0 0 999px;letter-spacing:1px;writing-mode:horizontal-tb;font-size:12px}
+  #side-toc .st-panel{width:86vw;bottom:34px;right:0}
+}
+#to-top{position:fixed;right:18px;bottom:22px;z-index:60;border-radius:999px;padding:9px 15px;
+  background:var(--accent);color:#fff;border:0;cursor:pointer;box-shadow:var(--shadow);
+  font:inherit;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s}
+#to-top.show{opacity:.92;pointer-events:auto}
+@media(max-width:620px){.toc .lvl2{columns:1}}
+
+/* ---- 编程题：本机编译器 ---- */
+.coder{margin-top:14px;border:1px dashed var(--accent);border-radius:12px;padding:0 14px;background:var(--accent-soft)}
+.coder[open]{padding-bottom:14px}
+.coder>summary{cursor:pointer;padding:10px 0;font-size:14px;color:var(--accent);user-select:none;list-style:none;display:flex;gap:10px;align-items:center}
+.coder>summary::-webkit-details-marker{display:none}
+.coder>summary .tag{background:var(--paper);color:var(--accent)}
+.coder-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 8px}
+.coder-bar .chip{background:var(--paper)}
+.coder-code{width:100%;min-height:230px;resize:vertical;font-family:"JetBrains Mono","Cascadia Code",Consolas,monospace;
+  font-size:13px;line-height:1.55;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--code-bg);color:var(--ink);tab-size:4;white-space:pre;overflow:auto}
+.coder-stdin{width:100%;height:64px;resize:vertical;font-family:"JetBrains Mono",Consolas,monospace;font-size:13px;
+  padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);margin-top:4px}
+.coder-label{display:block;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.coder-out{background:#14161b;color:#e8e8e3;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5;
+  max-height:340px;overflow:auto;white-space:pre-wrap;margin:10px 0 0;border:1px solid #2a2f3a}
+.coder-out.bad{color:#ffb4b4}
+.coder-status.ok{color:var(--ok)}
+.coder-status.bad{color:#c0392b}
+.coder-hint{display:none;margin-top:8px;color:var(--warn)}
+.coder.offline .coder-hint{display:block}
+.coder.offline .coder-run{opacity:.5;pointer-events:none}
+
+@media print{
+  header,nav,.tools,.filters,.btn,.coder,.row .chip{display:none!important}
+  section{display:none!important}
+  section.show{display:block!important}
+  .q{break-inside:avoid;box-shadow:none}
+  body{background:#fff}
+}
+@media(max-width:620px){
+  .hwrap{padding:8px 14px;gap:8px;flex-wrap:nowrap}
+  .brand{font-size:13px;white-space:nowrap}
+  .brand small{display:none}
+  nav{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;gap:2px}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;padding:6px 10px;font-size:13px}
+  .tools .iconbtn{padding:5px 9px;font-size:12px}
+  main{padding:18px 14px 60px}
+  h1{font-size:24px}
+  h2{font-size:19px}
+  pre{font-size:12px;padding:10px}
+  .walk td{font-size:12px}
+  .walk td:first-child{width:46%}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hwrap">
+    <div class="brand">C 语言期末复习攻略<small>程序设计及实践【C语言版】· 2026 秋</small></div>
+    <nav id="nav">
+      <button data-tab="plan" class="active">复习计划</button>
+      <button data-tab="kp">知识点</button>
+      <button data-tab="drill">刷题</button>
+      <button data-tab="mock">模拟考</button>
+      <button data-tab="real">真题</button>
+    </nav>
+    <div class="tools">
+      <button class="iconbtn" id="theme">夜间</button>
+      <button class="iconbtn" onclick="window.print()">打印</button>
+    </div>
+  </div>
+</header>
+<aside id="side-toc" aria-label="目录">
+  <div class="st-panel">
+    <div class="st-head"><span>目录<span id="st-title" class="small muted"></span></span><span class="small muted">点一下跳转</span></div>
+    <div class="st-body" id="st-body"></div>
+  </div>
+  <div class="st-handle" id="st-handle">目录</div>
+</aside>
+<main>
+
+<section id="tab-plan" class="show">
+  <h1>七天复习计划</h1>
+  <p class="lead">按 2022 复习要点（第 1–10 章）和八套模拟卷的考点分布编排。今天 11&nbsp;月&nbsp;29&nbsp;日（周日）起，考前一周每天 2–3 小时；哪天有事就顺延，但「刷题」和「模拟考」两步不要省。</p>
+  <div class="card">
+    <h3 style="margin-top:0">第一次打开，按这个顺序用</h3>
+    <ol style="margin:6px 0;padding-left:22px">
+      <li><b>先做一套模拟考</b>（顶部「模拟考」→ 开始），45 分钟，看看现在能拿多少分。分数不重要，重要的是知道哪块不会。</li>
+      <li><b>去「知识点」从序章读起</b>，一天读 1–2 章。每节的代码先自己猜输出，再看下面的逐行解释。</li>
+      <li><b>读完一章就去「刷题」按知识点筛</b>，做错的点「标记不会」，自动进错题本。</li>
+      <li>考前一晚打开「只看错题本」重刷一遍，再把「真题」页的评分点看一遍。</li>
+    </ol>
+    <p class="small muted" style="margin-bottom:0">勾选和错题记录保存在这台电脑的浏览器里，换浏览器或清缓存会丢。</p>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <div><b>总进度</b> <span class="muted small" id="plan-count"></span></div>
+      <button class="btn ghost" id="plan-reset">重置勾选</button>
+    </div>
+    <div class="progress"><i id="plan-bar"></i></div>
+  </div>
+  <div id="plan-list" class="grid two"></div>
+  <div class="card" id="exam-order">
+    <h2 style="margin-top:0;border:0;padding:0">考试当天的做题顺序</h2>
+    <table>
+      <tr><th>题型</th><th>分值</th><th>策略</th></tr>
+      <tr><td>程序分析题</td><td>10 分</td><td>先做，<b>变量跟踪法</b>：拿纸把每个变量的值一步步写下来，别心算</td></tr>
+      <tr><td>编程题</td><td>50 分</td><td>5 题各 10 分，先挑最有把握的 3 题写完，再回头啃剩下的；<b>不会也要写框架</b>（#include、main、变量定义就有分）</td></tr>
+      <tr><td>综合题</td><td>40 分</td><td>阅读程序/流程图：先写功能描述（5 分必拿），再逐行注释或翻译成代码</td></tr>
+    </table>
+    <p class="small muted">评分按步骤给分，历年答案里能看到「…………2分」这种踩分点，写对一行就有一行的分。</p>
+  </div>
+</section>
+
+<section id="tab-kp">
+  <h1>知识点讲义</h1>
+  <p class="lead">假设你一点都不会，从序章开始读。每一节都是「先讲人话 → 给一段代码 → 逐行拆开 → 标出易错点 → 让你动手试一下」。看懂一节再翻下一节，别跳。</p>
+  <div class="okbox small" style="margin-bottom:18px">
+    <b>怎么用：</b>第一遍通读，遇到代码就遮住下面的解释自己先猜；第二遍只看每节的 🔥 和黄色易错框；考前最后一晚只看易错框和模板代码。
+  </div>
+  <div id="kp-list"></div>
+</section>
+
+<section id="tab-drill">
+  <h1>刷题</h1>
+  <p class="lead">题目全部来自八套校内模拟卷（题目 + 正确答案逐题录入）。先按知识点筛，再点「看答案」对；做错的点「标记」，会自动进入错题本。编程题下面有「打开编译器」，写完直接运行——用的是你电脑上的 gcc，需要先双击「启动编译器.bat」。</p>
+  <div class="filters" id="drill-filter-type"></div>
+  <div class="filters" id="drill-filter-kp"></div>
+  <div class="row" style="justify-content:space-between;margin:8px 0 4px">
+    <div class="muted small" id="drill-count"></div>
+    <div class="row">
+      <button class="chip" id="drill-wrong">只看错题本</button>
+      <button class="chip" id="drill-shuffle">随机顺序</button>
+      <button class="chip" id="drill-answers">全部显示答案</button>
+    </div>
+  </div>
+  <div id="drill-list"></div>
+</section>
+
+<section id="tab-mock">
+  <h1>模拟考</h1>
+  <p class="lead">按真题结构抽题：25 道客观题 + 2 道编程题，60 分钟。客观题交卷自动判分；编程题自带编译器和参考代码，自己写、自己跑、对照样例。</p>
+  <div class="card" id="mock-intro">
+    <div class="grid three">
+      <div><div class="muted small">题量</div><div style="font-size:26px;font-weight:700">27</div></div>
+      <div><div class="muted small">建议用时</div><div style="font-size:26px;font-weight:700">60 分钟</div></div>
+      <div><div class="muted small">构成</div><div style="font-size:15px;margin-top:6px">25 客观（100 分）+ 2 编程（附加）</div></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="mock-start">开始模拟考</button>
+      <span class="muted small">倒计时结束自动交卷</span>
+    </div>
+  </div>
+  <div class="card hide" id="mock-bar">
+    <div class="row" style="justify-content:space-between">
+      <div>已答 <b id="mock-done">0</b>/25</div>
+      <div class="timer" id="mock-timer">60:00</div>
+      <button class="btn" id="mock-submit">交卷</button>
+    </div>
+  </div>
+  <div id="mock-list"></div>
+  <div class="card hide" id="mock-result">
+    <div class="muted small">客观题得分（每题 4 分，编程题不自动判分）</div>
+    <div class="score" id="mock-score">0</div>
+    <p id="mock-comment" class="muted"></p>
+    <div class="row"><button class="btn ghost" id="mock-again">再来一套</button></div>
+  </div>
+</section>
+
+<section id="tab-real">
+  <h1>真题与整卷</h1>
+  <p class="lead">1 套真实期末卷（2024–2025 学年第 1 学期，两江人工智能学院《程序设计基础》A 卷）+ 8 套学校考试系统的整卷模拟（2025-12 作答记录，带正确答案）。选一套，按整卷顺序做，答案默认收起。</p>
+  <div class="filters" id="real-papers"></div>
+  <div class="row" style="justify-content:space-between;margin:2px 0 10px">
+    <div class="muted small" id="real-meta"></div>
+    <div class="row">
+      <button class="chip" id="real-toggle">显示全部答案</button>
+      <button class="chip" id="real-print">打印本卷</button>
+    </div>
+  </div>
+  <div id="real-list"></div>
+  <div class="card">
+    <h3 style="margin-top:0">这一套真题告诉你的三件事</h3>
+    <ul>
+      <li><b>题型固定</b>：程序分析 10 分 + 编程 50 分 + 综合 40 分，没有选择题。</li>
+      <li><b>编程题范围</b>：分支 + 循环 + 数组 + 函数 + 字符串，五道题各压一个点，不考指针的高级用法。</li>
+      <li><b>综合题套路</b>：一道「读程序写功能 + 加注释」，一道「读流程图写代码」——都是 5 分描述 + 15 分代码/注释。</li>
+    </ul>
+    <p class="small muted">仓库提交这份卷子的 PR 说明写着「26 年与其类似考法」，所以按这份卷子的题型配比准备即可。8 套模拟卷来自学校考试系统同一题库，题型是选择 + 读程序写结果 + 编程，用来补选择题的手感。</p>
+  </div>
+</section>
+
+</main>
+<button id="to-top" type="button">↑ 顶部</button>
+<footer>
+  <p><b>答案是怎么保证的：</b>每道题都做了两轮校验——第一轮从原始截图逐题录入；第二轮由另一批独立 agent 只看题干重新作答（涉及可编译程序的用 gcc 编译运行取真实输出），与卷面答案比对。不一致的题目回到原截图逐条裁定，卷面或 OCR 有误的直接改正并在答案下方注明。题目卡片上的「已校对 / 待核对」标记就是这个结果。</p>
+  <p>题目与答案来源：Royfor12/CQUT-Course-Guide-Sharing-Scheme 仓库中的 8 套校内模拟测试（2025-12 作答记录）+ 2024–2025 学年 A 卷。知识点框架依据《2022 复习要点》。本页离线可用，勾选进度保存在本机浏览器。</p>
+</footer>
+
+<script>
+const QUESTIONS = __QUESTIONS__;
+const REAL = __REAL__;
+const PLAN = __PLAN__;
+const KP = __KP__;
+</script>
+<script>
+/* ---------- 基础 ---------- */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 主题 ---------- */
+const themeBtn = $('#theme');
+function applyTheme(t){
+  document.documentElement.dataset.theme = t;
+  themeBtn.textContent = t === 'dark' ? '日间' : '夜间';
+  LS.set('c_theme', t);
+}
+applyTheme(LS.get('c_theme', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+themeBtn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+/* ---------- 导航 ---------- */
+$$('#nav button').forEach(b => b.onclick = () => {
+  $$('#nav button').forEach(x => x.classList.toggle('active', x === b));
+  $$('main section').forEach(s => s.classList.toggle('show', s.id === 'tab-' + b.dataset.tab));
+  buildSideTOC(b.dataset.tab);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+/* ---------- 复习计划 ---------- */
+const planState = LS.get('c_plan', {});
+function renderPlan(){
+  const wrap = $('#plan-list');
+  wrap.innerHTML = PLAN.map((d, i) => {
+    const items = d.tasks.map((t, j) => {
+      const k = i + '-' + j, on = !!planState[k];
+      return `<label class="check"><input type="checkbox" data-k="${k}" ${on ? 'checked' : ''}><span>${t}</span></label>`;
+    }).join('');
+    const done = d.tasks.every((_, j) => planState[i + '-' + j]);
+    return `<div class="card day ${done ? 'done' : ''}" data-day="${i}" id="day-${i + 1}">
+      <h3>${esc(d.title)}<span class="date">${esc(d.date)}</span></h3>
+      <p class="small muted" style="margin:0">${esc(d.goal)}</p>
+      ${items}
+    </div>`;
+  }).join('');
+  $$('#plan-list input[type=checkbox]').forEach(cb => cb.onchange = () => {
+    planState[cb.dataset.k] = cb.checked;
+    LS.set('c_plan', planState);
+    const day = cb.closest('.day');
+    const all = Array.from(day.querySelectorAll('input')).every(x => x.checked);
+    day.classList.toggle('done', all);
+    updatePlanProgress();
+  });
+  updatePlanProgress();
+}
+function updatePlanProgress(){
+  const total = PLAN.reduce((n, d) => n + d.tasks.length, 0);
+  const done = Object.values(planState).filter(Boolean).length;
+  $('#plan-count').textContent = done + ' / ' + total;
+  $('#plan-bar').style.width = (total ? done / total * 100 : 0) + '%';
+}
+$('#plan-reset').onclick = () => {
+  if (!confirm('清空所有勾选？')) return;
+  for (const k in planState) delete planState[k];
+  LS.set('c_plan', {});
+  renderPlan();
+};
+
+/* ---------- 知识点 ---------- */
+function renderKP(){
+  $('#kp-list').innerHTML = KP.map((ch, i) => `
+    <div class="card" id="kp-ch-${i}">
+      <h3 style="margin-top:0">${esc(ch.title)}</h3>
+      ${ch.intro && ch.intro.length ? `<div class="kintro">${ch.intro.map(p => `<p>${p}</p>`).join('')}</div>` : ''}
+      ${(ch.sections || []).map((s, j) => `
+        <div class="kp sec" id="kp-s-${i}-${j}">
+          <h4>${s.hot ? '🔥 ' : ''}${s.h}</h4>
+          ${(s.p || []).map(x => `<p>${x}</p>`).join('')}
+          ${s.code ? `<pre><code>${esc(s.code)}</code></pre>` : ''}
+          ${s.walk && s.walk.length ? `<table class="walk">${s.walk.map(w => `<tr><td>${esc(w[0])}</td><td>${w[1]}</td></tr>`).join('')}</table>` : ''}
+          ${s.warn ? `<div class="warnbox small">${s.warn}</div>` : ''}
+          ${s.tryit ? `<div class="tryit"><b>动手试一试：</b>${s.tryit}</div>` : ''}
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+/* ---------- 通用题目渲染 ---------- */
+function qHTML(q, idx, opts){
+  opts = opts || {};
+  const ansShown = opts.showAnswer;
+  const optsHTML = (q.options && q.options.length)
+    ? `<ul class="opts">${q.options.map((o, i) => `<li data-i="${i}" class="${ansShown && q.answer === String.fromCharCode(65 + i) ? 'right' : ''}">${esc(o)}</li>`).join('')}</ul>`
+    : '';
+  return `<div class="q" id="q-${q.id}" data-id="${q.id}">
+    <div class="meta">
+      <span class="tag">${esc(q.type)}</span>
+      <span class="tag ok">${esc(q.kp)}</span>
+      <span>第 ${idx} 题</span>
+      <span class="muted">· ${esc(q.paper)}</span>
+      ${q.verified === true ? '<span class="tag ok">已校对</span>' : '<span class="tag warn">待核对</span>'}
+    </div>
+    <div class="stem">${q.stemHTML || esc(q.stem)}</div>
+    ${optsHTML}
+    <div class="row" style="margin-top:10px">
+      <button class="chip act-ans">${ansShown ? '收起答案' : '看答案'}</button>
+      <button class="chip act-wrong ${q.wrong ? 'on' : ''}">${q.wrong ? '已标记' : '标记不会'}</button>
+    </div>
+    <div class="ans ${ansShown ? '' : 'hide'}"><b>答案：</b>${q.answerHTML || esc(q.answer)}${q.fixedFrom ? `<div class="small muted" style="margin-top:4px">原卷 OCR 记作「${esc(q.fixedFrom)}」，已按截图与运行结果修正。</div>` : ''}${q.analysis ? `<div class="small muted" style="margin-top:6px">${esc(q.analysis)}</div>` : ''}</div>
+    ${q.type === '编程' ? `<details class="coder" data-qid="${q.id}">
+      <summary><span class="tag">本机编译器</span> 打开编译器，自己写一遍并运行</summary>
+      <div class="coder-bar">
+        <button class="chip coder-ref" type="button">填入参考代码</button>
+        <button class="chip coder-clear" type="button">清空重写</button>
+        <span class="muted small">Ctrl + Enter 运行 · Tab 缩进</span>
+      </div>
+      <textarea class="coder-code" spellcheck="false" wrap="off"></textarea>
+      <label class="coder-label">输入（stdin，没有输入就留空）
+        <textarea class="coder-stdin" spellcheck="false"></textarea>
+      </label>
+      <div class="row" style="margin-top:10px">
+        <button class="btn coder-run" type="button">运行</button>
+        <span class="coder-status small muted">尚未运行</span>
+      </div>
+      <pre class="coder-out hide"></pre>
+      <div class="coder-hint small">编译器服务没启动。双击试卷目录里的「启动编译器.bat」，看到「编译器已就绪」后再刷新本页。</div>
+    </details>` : ''}
+  </div>`;
+}
+function bindQuestionCard(card, q){
+  const ans = card.querySelector('.ans');
+  const btn = card.querySelector('.act-ans');
+  btn.onclick = () => {
+    const hide = ans.classList.toggle('hide');
+    btn.textContent = hide ? '看答案' : '收起答案';
+    card.querySelectorAll('.opts li').forEach(li => {
+      const right = q.answer === String.fromCharCode(65 + Number(li.dataset.i));
+      li.classList.toggle('right', !hide && right);
+    });
+  };
+  const w = card.querySelector('.act-wrong');
+  w.onclick = () => {
+    const set = LS.get('c_wrong', {});
+    if (set[q.id]) delete set[q.id]; else set[q.id] = 1;
+    LS.set('c_wrong', set);
+    q.wrong = !!set[q.id];
+    w.classList.toggle('on', q.wrong);
+    w.textContent = q.wrong ? '已标记' : '标记不会';
+    if (window.__drillRefresh) window.__drillRefresh();
+  };
+}
+
+/* ---------- 编程题：本机真实编译器 ---------- */
+const RUNNER = (location.port === '8766') ? '' : 'http://127.0.0.1:8766';
+const CODE_TEMPLATE = '#include <stdio.h>\n\nint main() {\n    \n    return 0;\n}\n';
+let runnerOK = null;
+let runnerGcc = true;
+
+function pingRunner(){
+  if (runnerOK !== null) return Promise.resolve(runnerOK);
+  const ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(1500) : undefined;
+  return fetch(RUNNER + '/api/ping', { cache: 'no-store', signal: ctrl })
+    .then(r => (r.ok ? r.json() : null)).catch(() => null)
+    .then(d => {
+      runnerOK = !!(d && d.ok);
+      runnerGcc = !!(d && d.gccOk);
+      document.querySelectorAll('.coder').forEach(c => {
+        c.classList.toggle('offline', !runnerOK || !runnerGcc);
+        if (runnerOK && !runnerGcc) {
+          const h = c.querySelector('.coder-hint');
+          if (h) h.textContent = '这台电脑没找到 C 编译器（' + ((d && d.gcc) || '') + '）。用随包的 tcc，或装一个 MinGW-w64，装完重开「启动编译器.bat」。';
+        }
+      });
+      return runnerOK;
+    });
+}
+
+function initCoder(card, q){
+  const box = card.querySelector('.coder');
+  if (!box || box.dataset.init === '1') return;
+  box.dataset.init = '1';
+  const code = box.querySelector('.coder-code');
+  const stdin = box.querySelector('.coder-stdin');
+  const key = 'c_code_' + q.id, keyIn = 'c_in_' + q.id;
+  code.value = LS.get(key, CODE_TEMPLATE);
+  stdin.value = LS.get(keyIn, q.sampleIn || '');
+  let timer = null;
+  const save = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { LS.set(key, code.value); LS.set(keyIn, stdin.value); }, 400);
+  };
+  code.addEventListener('input', save);
+  stdin.addEventListener('input', save);
+  code.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      code.setRangeText('    ', code.selectionStart, code.selectionEnd, 'end');
+      save();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCoder(box, q); }
+  });
+  box.querySelector('.coder-ref').onclick = () => {
+    if (!q.refCode) { alert('这道题没有收录参考代码。'); return; }
+    if (code.value.trim() && !confirm('用参考代码覆盖现在写的内容？')) return;
+    code.value = q.refCode;
+    save();
+  };
+  box.querySelector('.coder-clear').onclick = () => {
+    if (!confirm('清空当前代码，重新开始？')) return;
+    code.value = CODE_TEMPLATE;
+    save();
+  };
+  box.querySelector('.coder-run').onclick = () => runCoder(box, q);
+  pingRunner();
+}
+
+async function runCoder(box, q){
+  const codeEl = box.querySelector('.coder-code');
+  const out = box.querySelector('.coder-out');
+  const status = box.querySelector('.coder-status');
+  const ok = await pingRunner();
+  if (!ok) { status.textContent = '编译器服务未启动'; status.className = 'coder-status small bad'; return; }
+  if (!runnerGcc) { status.textContent = '本机没有 C 编译器'; status.className = 'coder-status small bad'; return; }
+  out.classList.remove('hide', 'bad');
+  out.textContent = '编译中…';
+  status.textContent = '编译中…';
+  status.className = 'coder-status small muted';
+  const t0 = performance.now();
+  try {
+    const r = await fetch(RUNNER + '/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: codeEl.value, stdin: box.querySelector('.coder-stdin').value }),
+    });
+    const d = await r.json();
+    if (!d.ok) {
+      out.textContent = (d.stderr || '编译失败').trim();
+      out.classList.add('bad');
+      status.textContent = '编译失败';
+      status.className = 'coder-status small bad';
+      return;
+    }
+    let text = d.stdout || '';
+    if (!text.trim()) text = '(程序没有任何输出)';
+    if (d.stderr && d.stderr.trim()) text += '\n\n[stderr]\n' + d.stderr.trim();
+    out.textContent = text;
+    let msg = '运行完成 · ' + Math.round(performance.now() - t0) + ' ms · 退出码 ' + d.exit;
+    const exp = (q.sampleOut || '').trim();
+    if (exp) {
+      const norm = s => (s || '').replace(/\r\n/g, '\n').replace(/[ \t]+$/gm, '').replace(/\s+$/, '');
+      const same = norm(d.stdout) === norm(exp);
+      msg += same ? ' · ✔ 与样例输出一致' : ' · ✘ 与样例输出不同';
+      status.className = 'coder-status small ' + (same ? 'ok' : 'bad');
+      if (!same) out.textContent += '\n\n[样例输出]\n' + exp;
+    } else {
+      status.className = 'coder-status small ok';
+    }
+    status.textContent = msg;
+  } catch (e) {
+    out.textContent = '请求失败：' + e.message;
+    out.classList.add('bad');
+    status.textContent = '请求失败';
+    status.className = 'coder-status small bad';
+  }
+}
+
+/* ---------- 刷题 ---------- */
+const drillState = { type: '全部', kp: '全部', wrongOnly: false, shuffle: false, showAll: false };
+function unique(arr){ return Array.from(new Set(arr)); }
+function renderDrillFilters(){
+  const types = ['全部'].concat(unique(QUESTIONS.map(q => q.type)));
+  const kps = ['全部'].concat(unique(QUESTIONS.map(q => q.kp)));
+  $('#drill-filter-type').innerHTML = types.map(t =>
+    `<button class="chip ${t === drillState.type ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('');
+  $('#drill-filter-kp').innerHTML = kps.map(k =>
+    `<button class="chip ${k === drillState.kp ? 'on' : ''}" data-k="${esc(k)}">${esc(k)}</button>`).join('');
+  $$('#drill-filter-type .chip').forEach(c => c.onclick = () => { drillState.type = c.dataset.t; renderDrill(); });
+  $$('#drill-filter-kp .chip').forEach(c => c.onclick = () => { drillState.kp = c.dataset.k; renderDrill(); });
+  $('#drill-wrong').classList.toggle('on', drillState.wrongOnly);
+  $('#drill-shuffle').classList.toggle('on', drillState.shuffle);
+  $('#drill-answers').classList.toggle('on', drillState.showAll);
+}
+let drillList = [];
+function renderDrill(){
+  const wrongSet = LS.get('c_wrong', {});
+  let list = QUESTIONS.filter(q => (drillState.type === '全部' || q.type === drillState.type)
+    && (drillState.kp === '全部' || q.kp === drillState.kp));
+  if (drillState.wrongOnly) list = list.filter(q => wrongSet[q.id]);
+  if (drillState.shuffle) list = list.slice().sort(() => Math.random() - .5);
+  drillList = list;
+  $('#drill-count').textContent = '共 ' + list.length + ' 题' + (drillState.wrongOnly ? '（错题本）' : '');
+  $('#drill-list').innerHTML = list.map((q, i) => qHTML(q, i + 1, { showAnswer: drillState.showAll || !!q.__open })).join('');
+  $$('#drill-list .q').forEach((card, i) => { bindQuestionCard(card, list[i]); initCoder(card, list[i]); });
+  renderDrillFilters();
+}
+window.__drillRefresh = () => { renderDrillFilters(); };
+$('#drill-wrong').onclick = () => { drillState.wrongOnly = !drillState.wrongOnly; renderDrill(); };
+$('#drill-shuffle').onclick = () => { drillState.shuffle = !drillState.shuffle; renderDrill(); };
+$('#drill-answers').onclick = () => { drillState.showAll = !drillState.showAll; renderDrill(); };
+
+/* ---------- 模拟考 ---------- */
+const mockState = { list: [], answers: {}, timer: null, left: 45 * 60, running: false };
+function startMock(){
+  const pool = QUESTIONS.filter(q => q.options && q.options.length >= 2 && /^[A-D]$/.test(q.answer));
+  const picked = pool.slice().sort(() => Math.random() - .5).slice(0, 25);
+  const progPool = QUESTIONS.filter(q => q.type === '编程' && q.refCode);
+  const progs = progPool.slice().sort(() => Math.random() - .5).slice(0, 2);
+  mockState.list = picked;
+  mockState.progs = progs;
+  mockState.answers = {};
+  mockState.left = 60 * 60;
+  mockState.running = true;
+  $('#mock-intro').classList.add('hide');
+  $('#mock-bar').classList.remove('hide');
+  $('#mock-result').classList.add('hide');
+  const objHTML = picked.map((q, i) => `
+    <div class="q" data-i="${i}">
+      <div class="meta"><span class="tag">${i + 1} / ${picked.length}</span><span class="tag ok">${esc(q.kp)}</span></div>
+      <div class="stem">${q.stemHTML || esc(q.stem)}</div>
+      <ul class="opts">${q.options.map((o, j) => `<li data-j="${j}" class="pick">${esc(o)}</li>`).join('')}</ul>
+      <div class="ans hide"></div>
+    </div>`).join('');
+  $('#mock-list').innerHTML = `<div id="mock-obj">${objHTML}</div>
+    <h2 id="mock-prog" style="margin-top:30px">编程题（附加，不自动判分，共 2 题）</h2>
+    <p class="small muted" style="margin-top:0">和真题一样，写在下面的编辑器里，点「运行」用本机 gcc 真编译；写完对照样例输出自查。</p>
+    ${progs.map((q, k) => qHTML(q, k + 1, {})).join('')}`;
+  $$('#mock-obj .q').forEach(card => {
+    const i = Number(card.dataset.i);
+    card.querySelectorAll('.opts li').forEach(li => li.onclick = () => {
+      card.querySelectorAll('.opts li').forEach(x => x.style.background = '');
+      li.style.background = 'var(--accent-soft)';
+      mockState.answers[i] = Number(li.dataset.j);
+      $('#mock-done').textContent = Object.keys(mockState.answers).length;
+    });
+  });
+  $$('#mock-list .coder').forEach(box => {
+    const card = box.closest('.q');
+    const q = progs.find(x => x.id === card.dataset.id);
+    if (q) { bindQuestionCard(card, q); initCoder(card, q); }
+  });
+  clearInterval(mockState.timer);
+  mockState.timer = setInterval(tickMock, 1000);
+  tickMock();
+}
+function tickMock(){
+  if (!mockState.running) return;
+  mockState.left--;
+  if (mockState.left <= 0){ submitMock(); return; }
+  const m = String(Math.floor(mockState.left / 60)).padStart(2, '0');
+  const s = String(mockState.left % 60).padStart(2, '0');
+  $('#mock-timer').textContent = m + ':' + s;
+}
+function submitMock(){
+  mockState.running = false;
+  clearInterval(mockState.timer);
+  let right = 0;
+  $$('#mock-obj .q').forEach(card => {
+    const i = Number(card.dataset.i), q = mockState.list[i];
+    const correct = q.answer.charCodeAt(0) - 65;
+    const got = mockState.answers[i];
+    if (got === correct) right++;
+    card.querySelectorAll('.opts li').forEach((li, j) => {
+      if (j === correct) li.classList.add('right');
+      else if (j === got) li.style.background = 'var(--warn-soft)';
+    });
+    const ans = card.querySelector('.ans');
+    ans.classList.remove('hide');
+    ans.innerHTML = `<b>答案：</b>${esc(q.answer)}${q.analysis ? `<div class="small muted">${esc(q.analysis)}</div>` : ''}`;
+  });
+  const score = Math.round(right / mockState.list.length * 100);
+  $('#mock-bar').classList.add('hide');
+  $('#mock-result').classList.remove('hide');
+  $('#mock-score').textContent = score;
+  $('#mock-comment').textContent = score >= 90 ? '稳了，保持手感。' : score >= 75 ? '及格线以上，把错题的考点回头过一遍。' : score >= 60 ? '基础还行，错题按知识点归类重刷。' : '先回知识点页把选择/循环/数组三章过一遍再来。';
+  $('#mock-result').scrollIntoView({behavior: 'smooth'});
+}
+$('#mock-start').onclick = startMock;
+$('#mock-submit').onclick = () => { if (confirm('确定交卷？')) submitMock(); };
+$('#mock-again').onclick = startMock;
+
+/* ---------- 真题 ---------- */
+let realPaper = '24ca';
+let realShowAll = false;
+let realPapersCache = null;
+
+function getRealPapers(){
+  if (realPapersCache) return realPapersCache;
+  const map = new Map();
+  QUESTIONS.forEach(q => {
+    const pid = q.id.split('-')[0];
+    if (!map.has(pid)) map.set(pid, { id: pid, title: '模拟卷 ' + pid.slice(1), qs: [] });
+    map.get(pid).qs.push(q);
+  });
+  realPapersCache = Array.from(map.values()).sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1)));
+  return realPapersCache;
+}
+
+function renderReal(){
+  const papers = getRealPapers();
+  $('#real-toggle').textContent = realShowAll ? '收起全部答案' : '显示全部答案';
+  $('#real-toggle').classList.toggle('on', realShowAll);
+  const chips = [{ id: '24ca', title: '2024–2025 A 卷（真题）', n: 8 }]
+    .concat(papers.map(p => ({ id: p.id, title: p.title, n: p.qs.length })));
+  $('#real-papers').innerHTML = chips.map(c =>
+    `<button class="chip ${realPaper === c.id ? 'on' : ''}" data-p="${c.id}">${esc(c.title)}<span class="cnt">${c.n}</span></button>`).join('');
+  $$('#real-papers .chip').forEach(c => c.onclick = () => { realPaper = c.dataset.p; realShowAll = false; renderReal(); buildSideTOC('real'); });
+
+  const list = $('#real-list');
+  if (realPaper === '24ca') {
+    $('#real-meta').textContent = '闭卷 120 分钟 · 100 分 · 程序分析 10 + 编程 50 + 综合 40';
+    list.innerHTML = REAL.map((sec, i) => `
+      <div class="card" id="real-sec-${i}">
+        <h2 style="margin-top:0;border:0;padding:0">${esc(sec.title)} <span class="tag">${esc(sec.score)}</span></h2>
+        ${sec.items.map((it, j) => `
+          <div class="q" id="real-${i}-${j}">
+            <div class="meta"><span class="tag">${j + 1}</span><span class="tag ok">${esc(it.kp)}</span></div>
+            <div class="stem">${it.stemHTML || esc(it.stem)}</div>
+            ${it.answer ? `<details><summary>参考答案与评分点</summary><pre><code>${esc(it.answer)}</code></pre></details>` : ''}
+          </div>`).join('')}
+      </div>`).join('');
+    return;
+  }
+  const p = papers.find(x => x.id === realPaper);
+  if (!p) { list.innerHTML = ''; return; }
+  const types = {};
+  p.qs.forEach(q => { types[q.type] = (types[q.type] || 0) + 1; });
+  $('#real-meta').textContent = p.title + ' · ' + p.qs.length + ' 题 · ' +
+    Object.keys(types).map(t => t + ' ' + types[t]).join(' / ') + ' · 2025-12 学校考试系统';
+  list.innerHTML = p.qs.map((q, i) => qHTML(q, i + 1, { showAnswer: realShowAll })).join('');
+  $$('#real-list .q').forEach((card, i) => { bindQuestionCard(card, p.qs[i]); initCoder(card, p.qs[i]); });
+}
+
+/* ---------- 侧边悬浮目录 ---------- */
+const sideTocEl = document.getElementById('side-toc');
+const stBody = document.getElementById('st-body');
+const stTitle = document.getElementById('st-title');
+let stClosed = false;
+
+function sideLink(label, href, right){
+  return `<a href="${href}">${label}${right != null ? `<span class="cnt">${right}</span>` : ''}</a>`;
+}
+function buildSideTOC(tab){
+  const names = { plan: '复习计划', kp: '知识点讲义', drill: '刷题', mock: '模拟考', real: '真题' };
+  stTitle.textContent = ' · ' + (names[tab] || '');
+  let html = '';
+  if (tab === 'plan') {
+    html = PLAN.map((d, i) => sideLink(esc(d.title), '#day-' + (i + 1), esc(d.date))).join('')
+      + sideLink('★ 考试当天的做题顺序', '#exam-order');
+  } else if (tab === 'kp') {
+    html = KP.map((ch, i) => `<div class="grp">${sideLink(esc(ch.title), '#kp-ch-' + i)}
+      <div class="sub">${(ch.sections || []).map((s, j) => sideLink(esc(s.h), '#kp-s-' + i + '-' + j)).join('')}</div></div>`).join('');
+  } else if (tab === 'real') {
+    const papers = getRealPapers();
+    html = `<div class="st-types"><a href="#real-list" data-paper="24ca" class="${realPaper === '24ca' ? 'cur' : ''}">2024 真题</a>` +
+      papers.map(p => `<a href="#real-list" data-paper="${p.id}" class="${realPaper === p.id ? 'cur' : ''}">${esc(p.title)}</a>`).join('') + `</div>`;
+    if (realPaper === '24ca') {
+      html += REAL.map((sec, i) => `<div class="grp">${sideLink(esc(sec.title), '#real-sec-' + i, esc(sec.score))}
+        <div class="sub">${sec.items.map((it, j) => sideLink('第 ' + (j + 1) + ' 题 · ' + esc(it.kp), '#real-' + i + '-' + j)).join('')}</div></div>`).join('');
+    } else {
+      const p = papers.find(x => x.id === realPaper);
+      if (p) html += p.qs.map((q, i) => sideLink('第 ' + (i + 1) + ' 题 · ' + esc(q.type) + ' · ' + esc(q.kp), '#q-' + q.id)).join('');
+    }
+  } else if (tab === 'drill') {
+    const types = {}, kps = {};
+    QUESTIONS.forEach(q => { types[q.type] = (types[q.type] || 0) + 1; kps[q.kp] = (kps[q.kp] || 0) + 1; });
+    html = `<div class="st-types">${Object.keys(types).sort((a, b) => types[b] - types[a]).map(t =>
+      `<a href="#drill-list" data-type="${esc(t)}">${esc(t)} ${types[t]}</a>`).join('')}</div>`
+      + Object.keys(kps).sort((a, b) => kps[b] - kps[a]).map(k => sideLink(esc(k), '#drill-list', kps[k] + ' 题')).join('');
+  } else if (tab === 'mock') {
+    html = sideLink('开始 / 重新开始模拟考', '#mock-intro')
+      + sideLink('客观题 · 25 题', '#mock-obj')
+      + sideLink('编程题 · 2 题（带编译器）', '#mock-prog');
+  }
+  stBody.innerHTML = html;
+  stBody.scrollTop = 0;
+  bindSideLinks();
+}
+function bindSideLinks(){
+  stBody.querySelectorAll('a').forEach(a => a.onclick = (e) => {
+    e.preventDefault();
+    if (a.dataset.paper) {
+      realPaper = a.dataset.paper; realShowAll = false; renderReal(); buildSideTOC('real');
+      const rl = document.getElementById('real-list');
+      if (rl) rl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      closeSide();
+      return;
+    }
+    if (a.dataset.type) { drillState.type = a.dataset.type; drillState.kp = '全部'; drillState.wrongOnly = false; renderDrill(); }
+    if (a.dataset.kp) { drillState.kp = a.dataset.kp; drillState.type = '全部'; drillState.wrongOnly = false; renderDrill(); }
+    const el = document.querySelector(a.getAttribute('href'));
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    closeSide();
+  });
+}
+function closeSide(){ stClosed = true; sideTocEl.classList.remove('open'); }
+sideTocEl.addEventListener('mouseenter', () => { if (!stClosed) sideTocEl.classList.add('open'); });
+sideTocEl.addEventListener('mouseleave', () => { stClosed = false; sideTocEl.classList.remove('open'); });
+document.getElementById('st-handle').onclick = () => {
+  if (sideTocEl.classList.contains('open')) closeSide();
+  else { stClosed = false; sideTocEl.classList.add('open'); }
+};
+
+/* ---------- 启动 ---------- */
+renderPlan();
+renderKP();
+renderDrillFilters();
+renderDrill();
+renderReal();
+buildSideTOC('plan');
+$('#real-toggle').onclick = () => { realShowAll = !realShowAll; renderReal(); };
+$('#real-print').onclick = () => window.print();
+
+/* ---------- 回到顶部 ---------- */
+const toTop = document.getElementById('to-top');
+addEventListener('scroll', () => toTop.classList.toggle('show', scrollY > 600), { passive: true });
+toTop.onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+/* 第一次打开时，自动把目录拉开一下，告诉用户这里有个抽屉 */
+if (!LS.get('c_toc_seen', false)) {
+  setTimeout(() => {
+    sideTocEl.classList.add('open');
+    setTimeout(() => { sideTocEl.classList.remove('open'); LS.set('c_toc_seen', true); }, 1800);
+  }, 1000);
+}
+</script>
+</body>
+</html>

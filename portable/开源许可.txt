@@ -1,0 +1,18 @@
+本复习包里用到的第三方开源软件
+================================
+
+1) Python 3.12（精简嵌入式版）
+   许可：Python Software Foundation License
+   许可证全文：runtime\LICENSE.txt
+   官网：https://www.python.org/
+
+2) TinyCC 0.9.27（微型 C 编译器）
+   许可：GNU LGPL 2.1
+   官网：https://bellard.org/tcc/
+   说明：tcc 目录下的可执行文件未做修改，按 LGPL 随包分发；
+        如需源码，可在官网下载 tcc-0.9.27.tar.bz2。
+
+3) 页面里用到的字体为系统字体，未内嵌。
+
+页面内容（题库、答案、讲义）来自公开的课程共享仓库与本项目整理，
+仅供同学复习使用。
