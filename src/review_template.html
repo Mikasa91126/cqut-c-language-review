@@ -182,6 +182,21 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 60px;color:var(--muted);fon
 .coder.offline .coder-hint{display:block}
 .coder.offline .coder-run{opacity:.5;pointer-events:none}
 
+/* ---- 已读标记与目录高亮 ---- */
+.sec-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sec-head h4{margin:0;flex:1}
+.readbtn{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 11px;
+  font:inherit;font-size:12px;color:var(--muted);cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.readbtn:hover{border-color:var(--ok);color:var(--ok)}
+.readbtn.on{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.chapter-prog{font-size:12px;color:var(--muted);font-weight:400;margin-left:10px}
+#kp-progress{display:flex;align-items:center;gap:14px}
+#kp-progress .progress{flex:1;margin:0}
+#side-toc .st-body a.active{background:var(--accent);color:#fff}
+#side-toc .st-body a.active .cnt{color:rgba(255,255,255,.8)}
+#side-toc .st-body a.read::before{content:'✓ ';color:var(--ok);font-weight:700}
+#side-toc .st-body a.active.read::before{color:#fff}
+
 @media print{
   header,nav,.tools,.filters,.btn,.coder,.row .chip{display:none!important}
   section{display:none!important}
@@ -235,6 +250,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 60px;color:var(--muted);fon
 <section id="tab-plan" class="show">
   <h1>七天复习计划</h1>
   <p class="lead">按 2022 复习要点（第 1–10 章）和八套模拟卷的考点分布编排。今天 11&nbsp;月&nbsp;29&nbsp;日（周日）起，考前一周每天 2–3 小时；哪天有事就顺延，但「刷题」和「模拟考」两步不要省。</p>
+  <div class="filters" id="plan-switch"></div>
   <div class="card">
     <h3 style="margin-top:0">第一次打开，按这个顺序用</h3>
     <ol style="margin:6px 0;padding-left:22px">
@@ -353,7 +369,7 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 60px;color:var(--muted);fon
 <script>
 const QUESTIONS = __QUESTIONS__;
 const REAL = __REAL__;
-const PLAN = __PLAN__;
+const PLANS = __PLANS__;
 const KP = __KP__;
 </script>
 <script>
@@ -385,16 +401,43 @@ $$('#nav button').forEach(b => b.onclick = () => {
 });
 
 /* ---------- 复习计划 ---------- */
-const planState = LS.get('c_plan', {});
+let currentPlanId = LS.get('c_plan_current', '');
+let planState = {};
+
+function activePlan(){
+  return PLANS.find(p => p.id === currentPlanId) || PLANS[0];
+}
+function loadPlanState(){
+  const plan = activePlan();
+  currentPlanId = plan.id;
+  planState = LS.get('c_plan_' + plan.id, {});
+}
+function renderPlanSwitcher(){
+  if (PLANS.length < 2) { $('#plan-switch').innerHTML = ''; return; }
+  const plan = activePlan();
+  $('#plan-switch').innerHTML = PLANS.map(p =>
+    `<button class="chip ${p.id === plan.id ? 'on' : ''}" data-plan="${esc(p.id)}">${esc(p.name)}${/[天周]/.test(p.name) ? '' : `<span class="cnt">${p.days.length} 天</span>`}</button>`).join('');
+  $$('#plan-switch .chip').forEach(b => b.onclick = () => {
+    if (b.dataset.plan === currentPlanId) return;
+    currentPlanId = b.dataset.plan;
+    LS.set('c_plan_current', currentPlanId);
+    loadPlanState();
+    renderPlan();
+    buildSideTOC('plan');
+  });
+}
 function renderPlan(){
+  loadPlanState();
+  renderPlanSwitcher();
+  const plan = activePlan();
   const wrap = $('#plan-list');
-  wrap.innerHTML = PLAN.map((d, i) => {
+  wrap.innerHTML = plan.days.map((d, i) => {
     const items = d.tasks.map((t, j) => {
       const k = i + '-' + j, on = !!planState[k];
       return `<label class="check"><input type="checkbox" data-k="${k}" ${on ? 'checked' : ''}><span>${t}</span></label>`;
     }).join('');
     const done = d.tasks.every((_, j) => planState[i + '-' + j]);
-    return `<div class="card day ${done ? 'done' : ''}" data-day="${i}" id="day-${i + 1}">
+    return `<div class="card day ${done ? 'done' : ''}" data-day="${i}" id="day-${plan.id}-${i + 1}">
       <h3>${esc(d.title)}<span class="date">${esc(d.date)}</span></h3>
       <p class="small muted" style="margin:0">${esc(d.goal)}</p>
       ${items}
@@ -402,7 +445,7 @@ function renderPlan(){
   }).join('');
   $$('#plan-list input[type=checkbox]').forEach(cb => cb.onchange = () => {
     planState[cb.dataset.k] = cb.checked;
-    LS.set('c_plan', planState);
+    LS.set('c_plan_' + activePlan().id, planState);
     const day = cb.closest('.day');
     const all = Array.from(day.querySelectorAll('input')).every(x => x.checked);
     day.classList.toggle('done', all);
@@ -411,34 +454,76 @@ function renderPlan(){
   updatePlanProgress();
 }
 function updatePlanProgress(){
-  const total = PLAN.reduce((n, d) => n + d.tasks.length, 0);
+  const days = activePlan().days;
+  const total = days.reduce((n, d) => n + d.tasks.length, 0);
   const done = Object.values(planState).filter(Boolean).length;
   $('#plan-count').textContent = done + ' / ' + total;
   $('#plan-bar').style.width = (total ? done / total * 100 : 0) + '%';
 }
 $('#plan-reset').onclick = () => {
-  if (!confirm('清空所有勾选？')) return;
+  if (!confirm('清空这一套计划的所有勾选？')) return;
   for (const k in planState) delete planState[k];
-  LS.set('c_plan', {});
+  LS.set('c_plan_' + activePlan().id, {});
   renderPlan();
 };
 
 /* ---------- 知识点 ---------- */
+const readState = LS.get('c_kp_read', {});
+function kpReadKey(i, j){ return 'kp-s-' + i + '-' + j; }
+function chapterReadCount(i){
+  return (KP[i].sections || []).filter((_, j) => readState[kpReadKey(i, j)]).length;
+}
+function totalKpSections(){ return KP.reduce((n, c) => n + (c.sections || []).length, 0); }
+function totalKpRead(){ return KP.reduce((n, c, i) => n + chapterReadCount(i), 0); }
+function renderKPProgress(){
+  const list = document.getElementById('kp-list');
+  let el = document.getElementById('kp-progress');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'kp-progress';
+    el.className = 'card';
+    list.parentNode.insertBefore(el, list);
+  }
+  const total = totalKpSections(), read = totalKpRead();
+  el.innerHTML = `<b>已读</b><span class="muted small">${read} / ${total} 节</span>` +
+    `<div class="progress"><i style="width:${total ? read / total * 100 : 0}%"></i></div>`;
+}
 function renderKP(){
-  $('#kp-list').innerHTML = KP.map((ch, i) => `
-    <div class="card" id="kp-ch-${i}">
-      <h3 style="margin-top:0">${esc(ch.title)}</h3>
+  $('#kp-list').innerHTML = KP.map((ch, i) => {
+    const secs = ch.sections || [];
+    return `<div class="card" id="kp-ch-${i}">
+      <h3 style="margin-top:0">${esc(ch.title)}<span class="chapter-prog" data-ch="${i}">已读 ${chapterReadCount(i)}/${secs.length}</span></h3>
       ${ch.intro && ch.intro.length ? `<div class="kintro">${ch.intro.map(p => `<p>${p}</p>`).join('')}</div>` : ''}
-      ${(ch.sections || []).map((s, j) => `
-        <div class="kp sec" id="kp-s-${i}-${j}">
-          <h4>${s.hot ? '🔥 ' : ''}${s.h}</h4>
+      ${secs.map((s, j) => {
+        const key = kpReadKey(i, j), on = !!readState[key];
+        return `<div class="kp sec" id="${key}">
+          <div class="sec-head"><h4>${s.hot ? '🔥 ' : ''}${esc(s.h)}</h4>
+            <button class="readbtn ${on ? 'on' : ''}" data-read="${key}" type="button">${on ? '✓ 已读' : '标记已读'}</button>
+          </div>
           ${(s.p || []).map(x => `<p>${x}</p>`).join('')}
           ${s.code ? `<pre><code>${esc(s.code)}</code></pre>` : ''}
           ${s.walk && s.walk.length ? `<table class="walk">${s.walk.map(w => `<tr><td>${esc(w[0])}</td><td>${w[1]}</td></tr>`).join('')}</table>` : ''}
           ${s.warn ? `<div class="warnbox small">${s.warn}</div>` : ''}
           ${s.tryit ? `<div class="tryit"><b>动手试一试：</b>${s.tryit}</div>` : ''}
-        </div>`).join('')}
-    </div>`).join('');
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+  $$('#kp-list .readbtn').forEach(btn => btn.onclick = () => {
+    const key = btn.dataset.read;
+    if (readState[key]) delete readState[key]; else readState[key] = true;
+    LS.set('c_kp_read', readState);
+    const on = !!readState[key];
+    btn.classList.toggle('on', on);
+    btn.textContent = on ? '✓ 已读' : '标记已读';
+    const parts = key.split('-'), i = Number(parts[2]);
+    const cp = document.querySelector(`.chapter-prog[data-ch="${i}"]`);
+    if (cp) cp.textContent = `已读 ${chapterReadCount(i)}/${(KP[i].sections || []).length}`;
+    const link = document.querySelector(`#st-body a[href="#${key}"]`);
+    if (link) link.classList.toggle('read', on);
+    renderKPProgress();
+  });
+  renderKPProgress();
 }
 
 /* ---------- 通用题目渲染 ---------- */
@@ -448,7 +533,7 @@ function qHTML(q, idx, opts){
   const optsHTML = (q.options && q.options.length)
     ? `<ul class="opts">${q.options.map((o, i) => `<li data-i="${i}" class="${ansShown && q.answer === String.fromCharCode(65 + i) ? 'right' : ''}">${esc(o)}</li>`).join('')}</ul>`
     : '';
-  return `<div class="q" id="q-${q.id}" data-id="${q.id}">
+  return `<div class="q"${opts.anchor ? ` id="q-${q.id}"` : ''} data-id="${q.id}">
     <div class="meta">
       <span class="tag">${esc(q.type)}</span>
       <span class="tag ok">${esc(q.kp)}</span>
@@ -512,10 +597,12 @@ const CODE_TEMPLATE = '#include <stdio.h>\n\nint main() {\n    \n    return 0;\n
 let runnerOK = null;
 let runnerGcc = true;
 
+let runnerProbe = null;
 function pingRunner(){
   if (runnerOK !== null) return Promise.resolve(runnerOK);
+  if (runnerProbe) return runnerProbe;
   const ctrl = (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(1500) : undefined;
-  return fetch(RUNNER + '/api/ping', { cache: 'no-store', signal: ctrl })
+  runnerProbe = fetch(RUNNER + '/api/ping', { cache: 'no-store', signal: ctrl })
     .then(r => (r.ok ? r.json() : null)).catch(() => null)
     .then(d => {
       runnerOK = !!(d && d.ok);
@@ -528,7 +615,8 @@ function pingRunner(){
         }
       });
       return runnerOK;
-    });
+    })
+    .finally(() => { runnerProbe = null; });
 }
 
 function initCoder(card, q){
@@ -782,9 +870,32 @@ function renderReal(){
   p.qs.forEach(q => { types[q.type] = (types[q.type] || 0) + 1; });
   $('#real-meta').textContent = p.title + ' · ' + p.qs.length + ' 题 · ' +
     Object.keys(types).map(t => t + ' ' + types[t]).join(' / ') + ' · 2025-12 学校考试系统';
-  list.innerHTML = p.qs.map((q, i) => qHTML(q, i + 1, { showAnswer: realShowAll })).join('');
+  list.innerHTML = p.qs.map((q, i) => qHTML(q, i + 1, { showAnswer: realShowAll, anchor: true })).join('');
   $$('#real-list .q').forEach((card, i) => { bindQuestionCard(card, p.qs[i]); initCoder(card, p.qs[i]); });
 }
+
+
+/* ---- 目录跟随高亮 ---- */
+let spyScheduled = false;
+function updateActiveTOC(){
+  const links = Array.from(stBody.querySelectorAll('a[href^="#"]'));
+  if (!links.length) return;
+  let best = null, bestTop = -Infinity;
+  for (const a of links) {
+    const el = document.getElementById(a.getAttribute('href').slice(1));
+    if (!el) continue;
+    const top = el.getBoundingClientRect().top;
+    if (top <= 160 && top > bestTop) { bestTop = top; best = a; }
+  }
+  links.forEach(a => a.classList.toggle('active', a === best));
+}
+function scheduleSpy(){
+  if (spyScheduled) return;
+  spyScheduled = true;
+  setTimeout(() => { spyScheduled = false; updateActiveTOC(); }, 60);
+}
+addEventListener('scroll', scheduleSpy, { passive: true });
+addEventListener('resize', scheduleSpy);
 
 /* ---------- 侧边悬浮目录 ---------- */
 const sideTocEl = document.getElementById('side-toc');
@@ -800,11 +911,18 @@ function buildSideTOC(tab){
   stTitle.textContent = ' · ' + (names[tab] || '');
   let html = '';
   if (tab === 'plan') {
-    html = PLAN.map((d, i) => sideLink(esc(d.title), '#day-' + (i + 1), esc(d.date))).join('')
-      + sideLink('★ 考试当天的做题顺序', '#exam-order');
+    const plan = activePlan();
+    html = plan.days.map((d, i) => sideLink(esc(d.title), '#day-' + plan.id + '-' + (i + 1), esc(d.date))).join('')
+      + (document.getElementById('exam-order') ? sideLink('★ 考试当天的做题顺序', '#exam-order') : '');
   } else if (tab === 'kp') {
-    html = KP.map((ch, i) => `<div class="grp">${sideLink(esc(ch.title), '#kp-ch-' + i)}
-      <div class="sub">${(ch.sections || []).map((s, j) => sideLink(esc(s.h), '#kp-s-' + i + '-' + j)).join('')}</div></div>`).join('');
+    html = KP.map((ch, i) => {
+      const secs = ch.sections || [];
+      return `<div class="grp">${sideLink(esc(ch.title), '#kp-ch-' + i, chapterReadCount(i) + '/' + secs.length)}
+        <div class="sub">${secs.map((s, j) => {
+          const key = kpReadKey(i, j);
+          return `<a href="#${key}" class="${readState[key] ? 'read' : ''}">${esc(s.h)}</a>`;
+        }).join('')}</div></div>`;
+    }).join('');
   } else if (tab === 'real') {
     const papers = getRealPapers();
     html = `<div class="st-types"><a href="#real-list" data-paper="24ca" class="${realPaper === '24ca' ? 'cur' : ''}">2024 真题</a>` +
@@ -830,6 +948,7 @@ function buildSideTOC(tab){
   stBody.innerHTML = html;
   stBody.scrollTop = 0;
   bindSideLinks();
+  scheduleSpy();
 }
 function bindSideLinks(){
   stBody.querySelectorAll('a').forEach(a => a.onclick = (e) => {

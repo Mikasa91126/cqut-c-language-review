@@ -15,8 +15,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 from content_kp import KP          # noqa: E402
-from content_plan import PLAN      # noqa: E402
+from content_plan import PLAN, PLAN_LONG  # noqa: E402
 from content_real import REAL      # noqa: E402
+
+PLANS = [
+    {"id": "short", "name": "短期 · 7 天", "days": PLAN},
+    {"id": "long", "name": "长期 · 3 周", "days": PLAN_LONG},
+]
 
 OUT = os.environ.get("REVIEW_OUT") or os.path.join(HERE, "C语言期末复习攻略.html")
 _DEFAULT_COPY = r"B:\Claude code Desktop\CQUT大一上试卷\程序设计及实践（C语言）\C语言期末复习攻略.html"
@@ -45,7 +50,7 @@ def main():
     html = (tpl
             .replace("__QUESTIONS__", safe_json(questions))
             .replace("__REAL__", safe_json(REAL))
-            .replace("__PLAN__", safe_json(PLAN))
+            .replace("__PLANS__", safe_json(PLANS))
             .replace("__KP__", safe_json(KP)))
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(html)
