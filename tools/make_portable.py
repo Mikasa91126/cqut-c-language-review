@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "build")
 CACHE = os.path.join(BUILD, "cache")
 PKG_NAME = "CQUT-C语言期末复习包"
-VERSION = "v1.0.0"
+VERSION = "v1.0.1"
 
 PY_URL = "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
 TCC_URL = "https://download.savannah.gnu.org/releases/tinycc/tcc-0.9.27-win64-bin.zip"
