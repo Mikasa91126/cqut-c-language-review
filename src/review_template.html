@@ -119,6 +119,18 @@ details[open] summary{margin-bottom:8px}
 .score{font-size:44px;font-weight:700;color:var(--accent);line-height:1.1}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 footer{max-width:1080px;margin:0 auto;padding:0 20px 60px;color:var(--muted);font-size:13px}
+/* ---- 详细解析 ---- */
+.ans-main{margin:4px 0}
+.ans-ana{margin-top:10px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.12);font-size:14px}
+.ans-ana b{color:var(--ok)}
+.ans-sol{margin-top:10px;padding-top:6px;border-top:1px dashed rgba(0,0,0,.12)}
+.ans-sol h4{margin:14px 0 6px;font-size:15px;color:var(--accent)}
+.ans-sol p{margin:6px 0}
+.ans-sol ol,.ans-sol ul{margin:6px 0;padding-left:22px}
+.ans-sol li{margin:3px 0}
+.ans-sol pre{background:var(--paper);border:1px solid var(--line);margin:8px 0}
+.ans-sol code{background:var(--paper)}
+
 /* ---- 侧边悬浮目录 ---- */
 #side-toc{position:fixed;right:0;top:110px;bottom:26px;width:20px;z-index:48}
 #side-toc .st-handle{position:absolute;inset:0;width:20px;z-index:2;border-radius:10px 0 0 10px;box-shadow:-1px 0 8px rgba(31,36,48,.08);
@@ -547,7 +559,12 @@ function qHTML(q, idx, opts){
       <button class="chip act-ans">${ansShown ? '收起答案' : '看答案'}</button>
       <button class="chip act-wrong ${q.wrong ? 'on' : ''}">${q.wrong ? '已标记' : '标记不会'}</button>
     </div>
-    <div class="ans ${ansShown ? '' : 'hide'}"><b>答案：</b>${q.answerHTML || esc(q.answer)}${q.fixedFrom ? `<div class="small muted" style="margin-top:4px">原卷 OCR 记作「${esc(q.fixedFrom)}」，已按截图与运行结果修正。</div>` : ''}${q.analysis ? `<div class="small muted" style="margin-top:6px">${esc(q.analysis)}</div>` : ''}</div>
+    <div class="ans ${ansShown ? '' : 'hide'}">
+      <div class="ans-main"><b>答案：</b>${(q.type === '编程' && q.solutionHTML) ? '参考实现见下面的解题过程；点「填入参考代码」可以直接写进上面的编辑器。' : (q.answerHTML || esc(q.answer))}</div>
+      ${q.fixedFrom ? `<div class="small muted" style="margin-top:4px">原卷 OCR 记作「${esc(q.fixedFrom)}」，已按截图与运行结果修正。</div>` : ''}
+      ${(q.analysisHTML || q.analysis) ? `<div class="ans-ana"><b>解析：</b>${q.analysisHTML || esc(q.analysis)}</div>` : ''}
+      ${q.solutionHTML ? `<div class="ans-sol">${q.solutionHTML}</div>` : ''}
+    </div>
     ${q.type === '编程' ? `<details class="coder" data-qid="${q.id}">
       <summary><span class="tag">本机编译器</span> 打开编译器，自己写一遍并运行</summary>
       <div class="coder-bar">
